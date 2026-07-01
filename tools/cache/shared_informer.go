@@ -708,6 +708,7 @@ func (s *sharedIndexInformer) AddEventHandlerWithOptions(handler ResourceEventHa
 		// with isInitialList being true, nor when the thread
 		// processing notifications somehow goes faster than this
 		// thread adding them and the counter is temporarily zero).
+		listener.logger.Info("delivering initial event")
 		listener.add(addNotification{newObj: item, isInInitialList: true})
 	}
 	return handle, nil
@@ -867,13 +868,16 @@ func (p *sharedProcessor) distribute(obj interface{}, sync bool) {
 	for listener, isSyncing := range p.listeners {
 		switch {
 		case !sync:
+			listener.logger.Info("delivering non-sync event")
 			// non-sync messages are delivered to every listener
 			listener.add(obj)
 		case isSyncing:
+			listener.logger.Info("delivering sync event")
 			// sync messages are delivered to every syncing listener
 			listener.add(obj)
 		default:
 			// skipping a sync obj for a non-syncing listener
+			listener.logger.Info("Skipping sync event for non-syncing listener", "listener", listener)
 		}
 	}
 }
@@ -1111,3 +1115,4 @@ func (p *processorListener) setResyncPeriod(resyncPeriod time.Duration) {
 
 	p.resyncPeriod = resyncPeriod
 }
+
